@@ -2,7 +2,8 @@ name: Build engine (fork)
 
 # Builds only ApexSenseBridge.exe (the engine) and runs the native tests.
 # The result is unsigned and meant to replace the engine of an existing
-# ApexSenseBridge 1.1.0 install for testing. Nothing is published as a release.
+# ApexSenseBridge 1.1.0 install for testing. Each build is also attached to a
+# pre-release named after the run, so it can be downloaded with a plain link.
 
 on:
   push:
@@ -11,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-engine:
@@ -41,3 +42,14 @@ jobs:
           path: build-win/Release/ApexSenseBridge.exe
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish test pre-release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "fork-apex5-realism-$env:GITHUB_RUN_NUMBER"
+          gh release create $tag "build-win/Release/ApexSenseBridge.exe" `
+            --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --prerelease `
+            --title "Apex 5 realism test build $env:GITHUB_RUN_NUMBER" `
+            --notes "Unsigned engine-only test build of the apex5-realism branch. Replace ApexSenseBridge.exe in an existing 1.1.0 install; keep a copy of the original."
