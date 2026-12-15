@@ -411,6 +411,7 @@ int commandBridgeTriggers(int argc, char** argv) {
             *device, options.triggerStrengthPercent, options.zoneEmulation);
         bridge->setZoneUnits(asb::dualsense::productionZoneUnits());
         bridge->setStartScale(options.triggerStartScalePercent);
+        bridge->setWeaponStartScale(options.weaponStartScalePercent);
         return bridge;
     };
     const auto makeRumbleBridge = [&]() {

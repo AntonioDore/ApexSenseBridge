@@ -60,7 +60,7 @@ int main() {
     assert(defaults.options.apex4GyroStrengthPercent == 100);
     assert(defaults.options.apex4GyroYawStrengthPercent == 100);
     assert(defaults.options.touchpadProfile == Profile::None);
-    assert(defaults.options.zoneEmulation);
+    assert(!defaults.options.zoneEmulation);  // fork default
     assert(defaults.options.lightbarBrightnessPercent == 100);
 
     const auto complete = parse({
@@ -146,6 +146,11 @@ int main() {
     assert(!parse({"--trigger-start-scale", "9"}).succeeded);
     assert(!parse({"--trigger-start-scale", "101"}).succeeded);
     assert(!parse({"--trigger-start-scale"}).succeeded);
+    assert(parse({}).options.weaponStartScalePercent == asb::dualsense::kDefaultWeaponStartScalePercent);
+    assert(parse({"--weapon-start-scale", "70"}).options.weaponStartScalePercent == 70);
+    assert(parse({"--weapon-start-scale", "70"}).options.triggerStartScalePercent ==
+           asb::dualsense::kDefaultTriggerStartScalePercent);
+    assert(!parse({"--weapon-start-scale", "5"}).succeeded);
     assert(!parse({"--vibration-strength", "-1"}).succeeded);
     assert(!parse({"--vibration-strength", "50junk"}).succeeded);
     assert(!parse({"--trigger-strength"}).succeeded);

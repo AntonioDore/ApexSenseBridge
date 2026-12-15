@@ -39,19 +39,19 @@ int main() {
     expectCommand({6, 35, 40, 25}, TriggerMode::RecoilRattle, {25, 40, 40, 35, 0});
     expectCommand({5}, TriggerMode::Normal, {});
 
-    expectCommand({0x21, 0xFC, 0x03}, TriggerMode::Race, {38, 24, 0, 0, 0});
-    expectCommand({0x21, 0x80, 0, 0, 0, 0xE0}, TriggerMode::Race, {134, 240, 0, 0, 0});
-    expectCommand({0x21, 0, 0x02, 0, 0, 0, 0x38}, TriggerMode::Race, {173, 240, 0, 0, 0});
-    expectCommand({0x21, 0x24, 0, 0x40, 0x80, 0x03}, TriggerMode::Race, {38, 240, 0, 0, 0});
-    expectCommand({0x21, 0x01, 0, 0, 0, 0, 0x38}, TriggerMode::Race, {0, 24, 0, 0, 0});
+    expectCommand({0x21, 0xFC, 0x03}, TriggerMode::Race, {38, 60, 0, 0, 0});
+    expectCommand({0x21, 0x80, 0, 0, 0, 0xE0}, TriggerMode::Race, {134, 250, 0, 0, 0});
+    expectCommand({0x21, 0, 0x02, 0, 0, 0, 0x38}, TriggerMode::Race, {173, 250, 0, 0, 0});
+    expectCommand({0x21, 0x24, 0, 0x40, 0x80, 0x03}, TriggerMode::Race, {38, 250, 0, 0, 0});
+    expectCommand({0x21, 0x01, 0, 0, 0, 0, 0x38}, TriggerMode::Race, {0, 60, 0, 0, 0});
     expectCommand({0x21}, TriggerMode::Normal, {});
 
-    expectCommand({0x25, 0x84, 0, 3}, TriggerMode::SniperBreak, {38, 96, 100, 0, 0});
-    expectCommand({0x25, 0x14, 0, 3}, TriggerMode::SniperBreak, {38, 39, 100, 0, 0});
-    expectCommand({0x25, 0x84}, TriggerMode::SniperBreak, {38, 96, 24, 0, 0});
-    expectCommand({0x25, 0x84, 0, 7}, TriggerMode::SniperBreak, {38, 96, 240, 0, 0});
-    expectCommand({0x25, 0x01, 0x02, 3}, TriggerMode::SniperBreak, {0, 173, 100, 0, 0});
-    expectCommand({0x25, 0, 0x03, 3}, TriggerMode::SniperBreak, {154, 19, 100, 0, 0});
+    expectCommand({0x25, 0x84, 0, 3}, TriggerMode::SniperBreak, {38, 96, 150, 0, 0});
+    expectCommand({0x25, 0x14, 0, 3}, TriggerMode::SniperBreak, {38, 39, 150, 0, 0});
+    expectCommand({0x25, 0x84}, TriggerMode::SniperBreak, {38, 96, 60, 0, 0});
+    expectCommand({0x25, 0x84, 0, 7}, TriggerMode::SniperBreak, {38, 96, 250, 0, 0});
+    expectCommand({0x25, 0x01, 0x02, 3}, TriggerMode::SniperBreak, {0, 173, 150, 0, 0});
+    expectCommand({0x25, 0, 0x03, 3}, TriggerMode::SniperBreak, {154, 19, 150, 0, 0});
     for (unsigned startZone = 0; startZone < 9; ++startZone) {
         for (unsigned endZone = startZone + 1; endZone < 10; ++endZone) {
             const auto mask = (1U << startZone) | (1U << endZone);
@@ -61,46 +61,46 @@ int main() {
                            static_cast<std::uint8_t>(mask >> 8U), 3},
                           TriggerMode::SniperBreak,
                           {static_cast<std::uint8_t>(startStroke),
-                           static_cast<std::uint8_t>(endStroke - startStroke), 100, 0, 0});
+                           static_cast<std::uint8_t>(endStroke - startStroke), asb::dualsense::kPerceptualForceTable[3], 0, 0});
         }
     }
     expectCommand({0x25}, TriggerMode::Normal, {});
-    expectCommand({0x25, 0x04, 0, 3}, TriggerMode::SniperBreak, {38, 20, 100, 0, 0});
-    expectCommand({0x25, 0, 0x02, 3}, TriggerMode::SniperBreak, {154, 19, 100, 0, 0});
-    expectCommand({0x25, 0x94}, TriggerMode::SniperBreak, {38, 96, 24, 0, 0});
+    expectCommand({0x25, 0x04, 0, 3}, TriggerMode::SniperBreak, {38, 20, 150, 0, 0});
+    expectCommand({0x25, 0, 0x02, 3}, TriggerMode::SniperBreak, {154, 19, 150, 0, 0});
+    expectCommand({0x25, 0x94}, TriggerMode::SniperBreak, {38, 96, 60, 0, 0});
 
-    expectCommand({0x22, 0x84, 0, 0x2B}, TriggerMode::Race, {38, 100, 0, 0, 0});
-    expectCommand({0x22, 0x01, 0x02, 0x39}, TriggerMode::Race, {0, 48, 0, 0, 0});
-    expectCommand({0x22, 0x04, 0, 0x07}, TriggerMode::Race, {38, 240, 0, 0, 0});
+    expectCommand({0x22, 0x84, 0, 0x2B}, TriggerMode::Race, {38, 150, 0, 0, 0});
+    expectCommand({0x22, 0x01, 0x02, 0x39}, TriggerMode::Race, {0, 90, 0, 0, 0});
+    expectCommand({0x22, 0x04, 0, 0x07}, TriggerMode::Race, {38, 250, 0, 0, 0});
     expectCommand({0x22}, TriggerMode::Normal, {});
     expectCommand({0x22, 0, 0, 0x38}, TriggerMode::Normal, {});
 
-    expectCommand({0x22, 0x01, 0x02, 0x18}, TriggerMode::Race, {0, 24, 0, 0, 0});
-    expectCommand({0x22, 0x01, 0x01, 0x38}, TriggerMode::SniperBreak, {0, 154, 24, 0, 0});
-    expectCommand({0x22, 0x01, 0x02, 0x39}, TriggerMode::Race, {0, 48, 0, 0, 0});
-    expectCommand({0x22, 0x80, 0x02, 0x08}, TriggerMode::Race, {134, 24, 0, 0, 0});
-    expectCommand({0x22, 0x40, 0x01, 0x21}, TriggerMode::Race, {115, 48, 0, 0, 0});
-    expectCommand({0x22, 0x04, 0x02, 0x32}, TriggerMode::Race, {38, 72, 0, 0, 0});
-    expectCommand({0x22, 0x04, 0x01, 0x3A}, TriggerMode::SniperBreak, {38, 116, 72, 0, 0});
-    expectCommand({0x21, 0x80, 0x03, 0, 0, 0, 0, 0, 0, 0, 0}, TriggerMode::Race, {134, 24, 0, 0, 0});
+    expectCommand({0x22, 0x01, 0x02, 0x18}, TriggerMode::Race, {0, 60, 0, 0, 0});
+    expectCommand({0x22, 0x01, 0x01, 0x38}, TriggerMode::SniperBreak, {0, 154, 60, 0, 0});
+    expectCommand({0x22, 0x01, 0x02, 0x39}, TriggerMode::Race, {0, 90, 0, 0, 0});
+    expectCommand({0x22, 0x80, 0x02, 0x08}, TriggerMode::Race, {134, 60, 0, 0, 0});
+    expectCommand({0x22, 0x40, 0x01, 0x21}, TriggerMode::Race, {115, 90, 0, 0, 0});
+    expectCommand({0x22, 0x04, 0x02, 0x32}, TriggerMode::Race, {38, 120, 0, 0, 0});
+    expectCommand({0x22, 0x04, 0x01, 0x3A}, TriggerMode::SniperBreak, {38, 116, 120, 0, 0});
+    expectCommand({0x21, 0x80, 0x03, 0, 0, 0, 0, 0, 0, 0, 0}, TriggerMode::Race, {134, 60, 0, 0, 0});
 
-    expectCommand({0x22, 0x01, 0x01, 0x30}, TriggerMode::SniperBreak, {0, 154, 24, 0, 0});
-    expectCommand({0x22, 0x01, 0x01, 0x28}, TriggerMode::Race, {0, 24, 0, 0, 0});
-    expectCommand({0x22, 0x01, 0x01, 0x3F}, TriggerMode::SniperBreak, {0, 154, 240, 0, 0});
-    expectCommand({0x22, 0x01, 0x01, 0x07}, TriggerMode::Race, {0, 240, 0, 0, 0});
-    expectCommand({0x22, 0x01, 0x02, 0x3F}, TriggerMode::Race, {0, 240, 0, 0, 0});
-    expectCommand({0x22, 0x08, 0x01, 0x38}, TriggerMode::SniperBreak, {58, 96, 24, 0, 0});
-    expectCommand({0x22, 0x18, 0, 0x38}, TriggerMode::SniperBreak, {58, 19, 24, 0, 0});
-    expectCommand({0x22, 0x80, 0x01, 0x30}, TriggerMode::SniperBreak, {134, 20, 24, 0, 0});
-    expectCommand({0x22, 0x00, 0x03, 0x38}, TriggerMode::Race, {154, 24, 0, 0, 0});
-    expectCommand({0x22, 0x01, 0x01, 0xF8}, TriggerMode::SniperBreak, {0, 154, 24, 0, 0});
+    expectCommand({0x22, 0x01, 0x01, 0x30}, TriggerMode::SniperBreak, {0, 154, 60, 0, 0});
+    expectCommand({0x22, 0x01, 0x01, 0x28}, TriggerMode::Race, {0, 60, 0, 0, 0});
+    expectCommand({0x22, 0x01, 0x01, 0x3F}, TriggerMode::SniperBreak, {0, 154, 250, 0, 0});
+    expectCommand({0x22, 0x01, 0x01, 0x07}, TriggerMode::Race, {0, 250, 0, 0, 0});
+    expectCommand({0x22, 0x01, 0x02, 0x3F}, TriggerMode::Race, {0, 250, 0, 0, 0});
+    expectCommand({0x22, 0x08, 0x01, 0x38}, TriggerMode::SniperBreak, {58, 96, 60, 0, 0});
+    expectCommand({0x22, 0x18, 0, 0x38}, TriggerMode::SniperBreak, {58, 19, 60, 0, 0});
+    expectCommand({0x22, 0x80, 0x01, 0x30}, TriggerMode::SniperBreak, {134, 20, 60, 0, 0});
+    expectCommand({0x22, 0x00, 0x03, 0x38}, TriggerMode::Race, {154, 60, 0, 0, 0});
+    expectCommand({0x22, 0x01, 0x01, 0xF8}, TriggerMode::SniperBreak, {0, 154, 60, 0, 0});
 
-    expectCommand({0x22, 0x04, 0, 0x38}, TriggerMode::Race, {38, 24, 0, 0, 0});
-    expectCommand({0x22, 0x00, 0x02, 0x38}, TriggerMode::Race, {173, 24, 0, 0, 0});
-    expectCommand({0x22, 0x52, 0, 0x38}, TriggerMode::SniperBreak, {19, 96, 24, 0, 0});
-    expectCommand({0x22, 0x52, 0x02, 0x38}, TriggerMode::Race, {19, 24, 0, 0, 0});
-    expectCommand({0x22, 0xFF, 0x00, 0x38}, TriggerMode::SniperBreak, {0, 134, 24, 0, 0});
-    expectCommand({0x22, 0xFF, 0x03, 0x38}, TriggerMode::Race, {0, 24, 0, 0, 0});
+    expectCommand({0x22, 0x04, 0, 0x38}, TriggerMode::Race, {38, 60, 0, 0, 0});
+    expectCommand({0x22, 0x00, 0x02, 0x38}, TriggerMode::Race, {173, 60, 0, 0, 0});
+    expectCommand({0x22, 0x52, 0, 0x38}, TriggerMode::SniperBreak, {19, 96, 60, 0, 0});
+    expectCommand({0x22, 0x52, 0x02, 0x38}, TriggerMode::Race, {19, 60, 0, 0, 0});
+    expectCommand({0x22, 0xFF, 0x00, 0x38}, TriggerMode::SniperBreak, {0, 134, 60, 0, 0});
+    expectCommand({0x22, 0xFF, 0x03, 0x38}, TriggerMode::Race, {0, 60, 0, 0, 0});
 
     for (unsigned startZone = 0; startZone < 9; ++startZone) {
         for (unsigned endZone = startZone + 1; endZone < 10; ++endZone) {
@@ -128,9 +128,9 @@ int main() {
         }
     }
 
-    expectCommand({0x23, 0x04, 0x02, 0x21, 20}, TriggerMode::RecoilRattle, {38, 1, 145, 20, 0});
+    expectCommand({0x23, 0x04, 0x02, 0x21, 20}, TriggerMode::RecoilRattle, {38, 1, 180, 20, 0});
     expectCommand({0x23, 0x04, 0x02, 0x21, 0}, TriggerMode::Normal, {});
-    expectCommand({0x27, 0x03, 0, 0x3B, 30, 5}, TriggerMode::RecoilRattle, {0, 1, 200, 30, 0});
+    expectCommand({0x27, 0x03, 0, 0x3B, 30, 5}, TriggerMode::RecoilRattle, {0, 1, 220, 30, 0});
     expectCommand({0x27, 0x03, 0, 0x3B, 0, 5}, TriggerMode::Normal, {});
     expectCommand({0x11, 25, 10}, TriggerMode::Race, {25, 64, 0, 0, 0});
     expectCommand({0x11, 25, 5}, TriggerMode::Race, {25, 32, 0, 0, 0});
@@ -142,20 +142,20 @@ int main() {
     expectCommand({0x12, 25, 90, 0}, TriggerMode::Normal, {});
 
     expectCommand({0x26, 0xF0, 0x03, 0, 0, 0, 0, 0, 0, 35},
-                  TriggerMode::RecoilRattle, {77, 1, 70, 35, 0});
+                  TriggerMode::RecoilRattle, {77, 1, 120, 35, 0});
     expectCommand({0x26, 0xFF, 0x03, 0xFF, 0xFF, 0xFF, 0x3F, 0, 0, 35},
                   TriggerMode::RecoilRattle, {0, 1, 255, 35, 0});
     expectCommand({0x26, 0xFC, 0x03, 0, 0, 0, 0, 0, 0, 120},
-                  TriggerMode::RecoilRattle, {38, 1, 70, 120, 0});
+                  TriggerMode::RecoilRattle, {38, 1, 120, 120, 0});
     expectCommand({0x26, 0, 0x02, 0, 0, 0, 0x38, 0, 0, 255},
                   TriggerMode::RecoilRattle, {173, 1, 255, 255, 0});
     // Horizon held bow: low uniform amplitude (strength 2) at 4 Hz stays the second
     // step of the calibrated table; the fork no longer halves sub-10 Hz vibration.
     expectCommand({0x26, 0xFF, 0x03, 0x49, 0x92, 0x24, 0x09, 0, 0, 4},
-                  TriggerMode::RecoilRattle, {0, 1, 95, 4, 0});
+                  TriggerMode::RecoilRattle, {0, 1, 140, 4, 0});
     // Graded ramp starts where it reaches half of peak and averages from there.
     expectCommand({0x26, 0xFF, 0x03, 0x40, 0x22, 0x6D, 0x24, 0, 0, 35},
-                  TriggerMode::RecoilRattle, {77, 1, 145, 35, 0});
+                  TriggerMode::RecoilRattle, {77, 1, 180, 35, 0});
     expectCommand({0x26, 0xFF, 0x03, 0xFF, 0xFF, 0xFF, 0x3F, 0, 0, 0, 35},
                   TriggerMode::Normal, {});
     expectCommand({0x26, 0, 0, 0, 0, 0, 0, 0, 0, 35}, TriggerMode::Normal, {});
@@ -166,9 +166,9 @@ int main() {
         assert(bow);
         assert(bow->draw.side == asb::TriggerSide::Right && bow->rupture.side == asb::TriggerSide::Right);
         assert(bow->draw.mode == TriggerMode::Race);
-        assert((bow->draw.params == std::array<std::uint8_t, 5>{38, 100, 0, 0, 0}));
+        assert((bow->draw.params == std::array<std::uint8_t, 5>{38, 150, 0, 0, 0}));
         assert(bow->rupture.mode == TriggerMode::SniperBreak);
-        assert((bow->rupture.params == std::array<std::uint8_t, 5>{98, 17, 100, 0, 0}));
+        assert((bow->rupture.params == std::array<std::uint8_t, 5>{98, 17, 150, 0, 0}));
         assert(bow->rupture.params[0] + bow->rupture.params[1] == 115);
         assert(bow->ruptureAxis == 129 && bow->rearmAxis == 40);
         assert(bow->rearmAxis < bow->ruptureAxis);
@@ -177,9 +177,9 @@ int main() {
         const auto control = asb::dualsense::describeBowEmulation(
             asb::TriggerSide::Right, {0x22, 0x01, 0x01, 0x38});
         assert(control);
-        assert((control->draw.params == std::array<std::uint8_t, 5>{0, 24, 0, 0, 0}));
+        assert((control->draw.params == std::array<std::uint8_t, 5>{0, 60, 0, 0, 0}));
         assert(control->rupture.mode == TriggerMode::SniperBreak);
-        assert((control->rupture.params == std::array<std::uint8_t, 5>{131, 23, 24, 0, 0}));
+        assert((control->rupture.params == std::array<std::uint8_t, 5>{131, 23, 60, 0, 0}));
         assert(control->rupture.params[0] + control->rupture.params[1] == 154);
         assert(control->ruptureAxis == 173 && control->rearmAxis == 10);
     }
@@ -209,7 +209,7 @@ int main() {
             }
         }
     }
-    expectCommand({0x22, 0x09, 0x00, 0x39}, TriggerMode::SniperBreak, {0, 58, 48, 0, 0});
+    expectCommand({0x22, 0x09, 0x00, 0x39}, TriggerMode::SniperBreak, {0, 58, 90, 0, 0});
     assert(!asb::dualsense::describeBowEmulation(asb::TriggerSide::Right, {0x22, 0x09, 0x00, 0x39}));
     assert(!asb::dualsense::describeBowEmulation(asb::TriggerSide::Left, {0x22, 0x03, 0x00, 0x3F}));
 
@@ -219,10 +219,10 @@ int main() {
             0x26, 0xFF, 0x03, 0x49, 0x92, 0x24, 0x09, 0x00, 0x00, 0xB4, 0x00};
         constexpr std::array<std::uint8_t, 11> kSpiderManZones6To9{0x21, 0xC0, 0x03};
         constexpr std::array<std::uint8_t, 11> kFirstLightRacing{0x21, 0x80, 0x03};
-        expectCommand(kSpiderManZone9, TriggerMode::Race, {173, 24, 0, 0, 0});
-        expectCommand(kSpiderManVibration, TriggerMode::RecoilRattle, {0, 1, 95, 180, 0});
-        expectCommand(kSpiderManZones6To9, TriggerMode::Race, {115, 24, 0, 0, 0});
-        expectCommand(kFirstLightRacing, TriggerMode::Race, {134, 24, 0, 0, 0});
+        expectCommand(kSpiderManZone9, TriggerMode::Race, {173, 60, 0, 0, 0});
+        expectCommand(kSpiderManVibration, TriggerMode::RecoilRattle, {0, 1, 140, 180, 0});
+        expectCommand(kSpiderManZones6To9, TriggerMode::Race, {115, 60, 0, 0, 0});
+        expectCommand(kFirstLightRacing, TriggerMode::Race, {134, 60, 0, 0, 0});
         for (const auto& effect : {kSpiderManZone9, kSpiderManVibration, kSpiderManZones6To9, kFirstLightRacing}) {
             assert(!asb::dualsense::describeZoneEmulation(effect));
             assert(!asb::dualsense::describeBowEmulation(asb::TriggerSide::Right, effect));
@@ -331,15 +331,15 @@ int main() {
         const auto perceptualAt = [&](unsigned zone) {
             return renderZoneCommand(asb::TriggerSide::Right, *ramp, zone, perceptual).params;
         };
-        assert(perceptualAt(0) == (Params{14, 24, 0, 0, 0}));
-        assert(perceptualAt(2) == (Params{33, 48, 0, 0, 0}));
-        assert(perceptualAt(3) == (Params{53, 72, 0, 0, 0}));
-        assert(perceptualAt(4) == (Params{72, 100, 0, 0, 0}));
-        assert(perceptualAt(5) == (Params{72, 100, 0, 0, 0}));
-        assert(perceptualAt(6) == (Params{110, 130, 0, 0, 0}));
-        assert(perceptualAt(7) == (Params{129, 160, 0, 0, 0}));
-        assert(perceptualAt(8) == (Params{149, 200, 0, 0, 0}));
-        assert(perceptualAt(9) == (Params{168, 240, 0, 0, 0}));
+        assert(perceptualAt(0) == (Params{14, 60, 0, 0, 0}));
+        assert(perceptualAt(2) == (Params{33, 90, 0, 0, 0}));
+        assert(perceptualAt(3) == (Params{53, 120, 0, 0, 0}));
+        assert(perceptualAt(4) == (Params{72, 150, 0, 0, 0}));
+        assert(perceptualAt(5) == (Params{72, 150, 0, 0, 0}));
+        assert(perceptualAt(6) == (Params{110, 180, 0, 0, 0}));
+        assert(perceptualAt(7) == (Params{129, 205, 0, 0, 0}));
+        assert(perceptualAt(8) == (Params{149, 230, 0, 0, 0}));
+        assert(perceptualAt(9) == (Params{168, 250, 0, 0, 0}));
         assert(renderZoneCommand(asb::TriggerSide::Right, *vibrationRamp, 9, perceptual).params ==
                (Params{14, 1, 80, 30, 0}));
         asb::dualsense::ZoneUnits softStart;
@@ -359,15 +359,15 @@ int main() {
         const auto validatedVibration = [&](unsigned zone) {
             return renderZoneCommand(asb::TriggerSide::Right, *vibrationRamp, zone, validated).params;
         };
-        assert(validatedVibration(0) == (Params{14, 1, 70, 30, 0}));
-        assert(validatedVibration(1) == (Params{14, 1, 70, 30, 0}));
-        assert(validatedVibration(2) == (Params{14, 1, 95, 30, 0}));
-        assert(validatedVibration(3) == (Params{14, 1, 120, 30, 0}));
-        assert(validatedVibration(4) == (Params{14, 1, 145, 30, 0}));
-        assert(validatedVibration(5) == (Params{14, 1, 145, 30, 0}));
-        assert(validatedVibration(6) == (Params{14, 1, 170, 30, 0}));
-        assert(validatedVibration(7) == (Params{14, 1, 200, 30, 0}));
-        assert(validatedVibration(8) == (Params{14, 1, 230, 30, 0}));
+        assert(validatedVibration(0) == (Params{14, 1, 120, 30, 0}));
+        assert(validatedVibration(1) == (Params{14, 1, 120, 30, 0}));
+        assert(validatedVibration(2) == (Params{14, 1, 140, 30, 0}));
+        assert(validatedVibration(3) == (Params{14, 1, 160, 30, 0}));
+        assert(validatedVibration(4) == (Params{14, 1, 180, 30, 0}));
+        assert(validatedVibration(5) == (Params{14, 1, 180, 30, 0}));
+        assert(validatedVibration(6) == (Params{14, 1, 200, 30, 0}));
+        assert(validatedVibration(7) == (Params{14, 1, 220, 30, 0}));
+        assert(validatedVibration(8) == (Params{14, 1, 240, 30, 0}));
         assert(validatedVibration(9) == (Params{14, 1, 255, 30, 0}));
         const auto production = asb::dualsense::productionZoneUnits();
         assert(production.forceTable == asb::dualsense::kPerceptualForceTable);
@@ -510,7 +510,7 @@ int main() {
         asb::dualsense::ZoneUnits tuned;
         tuned.vibrationTable = asb::dualsense::kPerceptualVibrationTable;
         assert(renderPeriodicCommand(right, *burst, 0.0, true, tuned).params == (Params{14, 1, 255, 18, 0}));
-        assert(renderPeriodicCommand(right, *burst, 0.3, true, tuned).params == (Params{14, 1, 158, 18, 0}));
+        assert(renderPeriodicCommand(right, *burst, 0.3, true, tuned).params == (Params{14, 1, 190, 18, 0}));
     }
 
     expectUnsupported({0x21, 0x01, 0x04});
@@ -538,43 +538,49 @@ int main() {
 
         // Full strength at 9 Hz: the whole motor range, no halving below 10 Hz.
         expectCommand(automatic, TriggerMode::RecoilRattle, {154, 1, 255, 9, 0});
-        expectCommand(singleShot, TriggerMode::SniperBreak, {134, 20, 240, 0, 0});
+        expectCommand(singleShot, TriggerMode::SniperBreak, {134, 20, 250, 0, 0});
 
         // 100 % keeps the game's positions; non-native effects are never touched.
-        assert(remapEffectZones(automatic, 100) == automatic);
-        assert(remapEffectZones(Effect{1, 25, 40}, 40) == (Effect{1, 25, 40}));
-        assert(remapEffectZones(Effect{5}, 40) == (Effect{5}));
-        assert(remapEffectZones(Effect{}, 40) == Effect{});
+        assert(remapEffectZones(automatic, 100, 100) == automatic);
+        assert(remapEffectZones(singleShot, 35, 100) == singleShot);
+        assert(remapEffectZones(Effect{1, 25, 40}, 35, 55) == (Effect{1, 25, 40}));
+        assert(remapEffectZones(Effect{5}, 35, 55) == (Effect{5}));
+        assert(remapEffectZones(Effect{}, 35, 55) == Effect{});
 
-        // 40 %: zones 8-9 move to 3-4 and keep their strength.
-        const auto early = remapEffectZones(automatic, 40);
-        assert(early[1] == 0x18 && early[2] == 0x00);
-        assert(early[9] == 0x09);
+        // Vibration: the start moves to zone 3, the end stays at zone 9 (the effect must
+        // keep playing with the trigger fully pressed) and the strength is kept.
+        const auto early = remapEffectZones(automatic, 35, 55);
+        assert(early[1] == 0xF8 && early[2] == 0x03 && early[9] == 0x09);
         const auto earlyCommand = translateAdaptiveTrigger(asb::TriggerSide::Right, early, 0);
         assert(earlyCommand && earlyCommand->mode == TriggerMode::RecoilRattle);
         assert((earlyCommand->params == std::array<std::uint8_t, 5>{58, 1, 255, 9, 0}));
+        const auto zones = asb::dualsense::describeZoneEmulation(early);
+        assert(!zones);  // contiguous to the end: one firmware command, no PC rewrites
 
-        // Start/end effects keep a start before their end.
-        const auto earlyShot = remapEffectZones(singleShot, 40);
-        assert(earlyShot[1] == 0x18 && earlyShot[2] == 0x00 && earlyShot[3] == 0x07);
-        expectCommand(earlyShot, TriggerMode::SniperBreak, {58, 19, 240, 0, 0});
-        const auto merged = remapEffectZones(Effect{0x25, 0x00, 0x03, 0x07}, 10);
+        // Weapon break points use their own, milder scale (just before half travel).
+        const auto earlyShot = remapEffectZones(singleShot, 35, 55);
+        assert(earlyShot[1] == 0x30 && earlyShot[2] == 0x00 && earlyShot[3] == 0x07);
+        expectCommand(earlyShot, TriggerMode::SniperBreak, {77, 19, 250, 0, 0});
+        const auto merged = remapEffectZones(Effect{0x25, 0x00, 0x03, 0x07}, 35, 10);
         assert(merged[1] == 0x06 && merged[2] == 0x00);
 
-        // Contiguous per-zone effects stay contiguous and keep their strength.
-        const auto earlyMelee = remapEffectZones(melee, 40);
-        assert(earlyMelee[1] == 0x18 && earlyMelee[2] == 0x00);
-        expectCommand(earlyMelee, TriggerMode::Race, {58, 24, 0, 0, 0});
-        const auto earlyBow = remapEffectZones(bowDraw, 40);
-        expectCommand(earlyBow, TriggerMode::Race, {58, 48, 0, 0, 0});
-        const auto ramp = remapEffectZones(Effect{0x21, 0xFE, 0x03, 0x40, 0xB4, 0xB1, 0x3E}, 50);
-        const auto rampZones = asb::dualsense::describeZoneEmulation(ramp);
-        assert(rampZones);
-        assert(rampZones->strength[0] == 0 && rampZones->strength[5] == 8);
-        for (unsigned zone = 1; zone <= 5; ++zone) assert(rampZones->strength[zone] != 0);
-        for (unsigned zone = 6; zone < 10; ++zone) assert(rampZones->strength[zone] == 0);
+        // Resistances keep their strength over the stretched span.
+        const auto earlyMelee = remapEffectZones(melee, 35, 55);
+        assert(earlyMelee[1] == 0xFC && earlyMelee[2] == 0x03);
+        expectCommand(earlyMelee, TriggerMode::Race, {38, 60, 0, 0, 0});
+        expectCommand(remapEffectZones(bowDraw, 35, 55), TriggerMode::Race, {38, 90, 0, 0, 0});
+
+        // Sparse effects keep their gaps instead of becoming one block.
+        const Effect sparse{0x21, 0x00, 0x03 | 0x00, 0, 0, 0, 0x3F};  // zones 8-9
+        const Effect gapped{0x21, 0x40, 0x02};                          // zones 6 and 9
+        const auto earlyGapped = remapEffectZones(gapped, 35, 55);
+        const auto gappedMask = static_cast<unsigned>(earlyGapped[1]) |
+                                (static_cast<unsigned>(earlyGapped[2]) << 8U);
+        assert((gappedMask & (1U << 9)) != 0 && (gappedMask & (1U << 2)) != 0);
+        assert(gappedMask != 0x3FCU);
+        (void)sparse;
 
         // Values below the minimum are clamped instead of collapsing everything onto zone 0.
-        assert(remapEffectZones(automatic, 0) == remapEffectZones(automatic, 10));
+        assert(remapEffectZones(automatic, 0, 0) == remapEffectZones(automatic, 10, 10));
     }
 }

@@ -161,22 +161,24 @@ bool parseBridgeOptions(int argc, char** argv, BridgeCommandOptions& options,
             options.zoneEmulation = true;
         } else if (value == "--no-zone-emulation") {
             options.zoneEmulation = false;
-        } else if (value == "--trigger-start-scale") {
-            const auto rangeError = std::string("--trigger-start-scale requires an integer percentage from ") +
+        } else if (value == "--trigger-start-scale" || value == "--weapon-start-scale") {
+            const auto rangeError = std::string(value) + " requires an integer percentage from " +
                                     std::to_string(asb::dualsense::kMinimumTriggerStartScalePercent) +
                                     " to 100 (100 keeps the game's own trigger positions).";
             if (++i >= argc) {
                 error = rangeError;
                 return false;
             }
+            const bool weaponScale = value == "--weapon-start-scale";
             try {
                 std::size_t consumed = 0;
                 const auto parsed = std::stoul(argv[i], &consumed);
                 if (consumed != std::string_view(argv[i]).size() || argv[i][0] == '-' ||
                     parsed < asb::dualsense::kMinimumTriggerStartScalePercent || parsed > 100) {
-                    throw std::out_of_range("trigger-start-scale");
+                    throw std::out_of_range("start-scale");
                 }
-                options.triggerStartScalePercent = static_cast<unsigned int>(parsed);
+                (weaponScale ? options.weaponStartScalePercent : options.triggerStartScalePercent) =
+                    static_cast<unsigned int>(parsed);
             } catch (...) {
                 error = rangeError;
                 return false;
@@ -413,7 +415,7 @@ std::string_view bridgeCommandUsage() noexcept {
     return "Usage: ApexSenseBridge bridge-triggers [index] [--seconds N] "
            "[--reattach-seconds 0..3600] [--viiper PATH] [--virtual-backend auto|integrated|sidecar] "
            "[--telemetry-json PATH] [--xinput-index 0..3] [--rumble] "
-           "[--no-zone-emulation] [--trigger-start-scale 10..100] [--sync-lightbar] [--lightbar-brightness 0..100] "
+           "[--no-zone-emulation] [--trigger-start-scale 10..100] [--weapon-start-scale 10..100] [--sync-lightbar] [--lightbar-brightness 0..100] "
            "[--haptic-threshold 0..95] "
            "[--trigger-strength 0..100] [--vibration-strength 0..200] "
            "[--apex6-haptic-gain 100..200] [--apex6-rate 1000|2000] "

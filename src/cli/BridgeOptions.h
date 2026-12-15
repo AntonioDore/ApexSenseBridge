@@ -42,9 +42,13 @@ struct BridgeCommandOptions {
     // Upper limit for the synchronized lightbar; the saved profile brightness
     // is kept when lower.
     unsigned int lightbarBrightnessPercent = 100;
-    bool zoneEmulation = true;
+    // Fork (apex5-realism): off by default. The firmware then plays each effect from
+    // one command; zone emulation rewrote the trigger as it moved, and every write
+    // could stall the LT/RT stream (aim dropping as RT crossed a zone).
+    bool zoneEmulation = false;
     // Fork (apex5-realism): zone compression toward the start of the trigger travel.
     unsigned int triggerStartScalePercent = asb::dualsense::kDefaultTriggerStartScalePercent;
+    unsigned int weaponStartScalePercent = asb::dualsense::kDefaultWeaponStartScalePercent;
     bool verifyVirtualInput = false;
     asb::dualsense::TouchpadGestureProfile touchpadProfile =
         asb::dualsense::TouchpadGestureProfile::None;

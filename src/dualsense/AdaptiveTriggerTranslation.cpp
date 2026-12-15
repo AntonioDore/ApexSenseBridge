@@ -364,55 +364,49 @@ ForceTriggerCommand renderZoneCommand(
 }
 
 std::array<std::uint8_t, 11> remapEffectZones(const std::array<std::uint8_t, 11>& effect,
-                                              unsigned scalePercent) noexcept {
+                                              unsigned scalePercent,
+                                              unsigned weaponScalePercent) noexcept {
     const auto type = effect[0];
     const bool native = (type >= 0x21 && type <= 0x23) || (type >= 0x25 && type <= 0x27);
-    if (!native || scalePercent >= 100) return effect;
-    const auto scale = (std::max)(scalePercent, kMinimumTriggerStartScalePercent);
+    if (!native) return effect;
+    const bool weapon = type == 0x22 || type == 0x25;
+    const auto requested = weapon ? weaponScalePercent : scalePercent;
+    if (requested >= 100) return effect;
+    const auto scale = (std::max)(requested, kMinimumTriggerStartScalePercent);
     const auto mask = static_cast<unsigned>(effect[1]) |
                       (static_cast<unsigned>(effect[2]) << 8U);
     if (mask == 0 || (mask & ~0x03FFU) != 0) return effect;
     const auto mapped = [scale](unsigned zone) { return (zone * scale + 50U) / 100U; };
+    const auto range = scanZones(mask);
 
     auto out = effect;
-    const bool perZone = type == 0x21 || type == 0x26;
     unsigned newMask = 0;
-    if (perZone) {
-        // Strengths are packed 3 bits per zone; merged zones keep the strongest value.
+    if (type == 0x21 || type == 0x26) {
+        // Per-zone effects: the start moves earlier, the end stays where the game put
+        // it, and the original strength profile is stretched over the longer span.
         const auto packed = packedStrengths(effect);
-        std::array<unsigned, 10> strength{};
-        for (unsigned zone = 0; zone < 10; ++zone) {
-            if ((mask & (1U << zone)) == 0) continue;
-            const auto target = mapped(zone);
-            const auto value = ((packed >> (zone * 3U)) & 0x07U) + 1U;
-            strength[target] = (std::max)(strength[target], value);
-            newMask |= 1U << target;
-        }
-        // Fill the gaps the compression opens, so a contiguous effect stays contiguous.
-        const auto range = scanZones(newMask);
-        const bool wasContiguous = scanZones(mask).active ==
-                                   scanZones(mask).last - scanZones(mask).first + 1U;
-        if (wasContiguous) {
-            unsigned carry = strength[range.first];
-            for (unsigned zone = range.first; zone <= range.last; ++zone) {
-                if (strength[zone] == 0) strength[zone] = carry;
-                carry = strength[zone];
-                newMask |= 1U << zone;
-            }
-        }
+        const auto strengthAt = [packed](unsigned zone) {
+            return ((packed >> (zone * 3U)) & 0x07U) + 1U;
+        };
+        const auto newFirst = mapped(range.first);
+        const auto span = range.last - range.first;
+        const auto newSpan = range.last - newFirst;
         std::uint32_t repacked = 0;
-        for (unsigned zone = 0; zone < 10; ++zone) {
-            if (strength[zone] == 0) continue;
-            repacked |= static_cast<std::uint32_t>(strength[zone] - 1U) << (zone * 3U);
+        for (unsigned zone = newFirst; zone <= range.last; ++zone) {
+            const auto source = newSpan == 0
+                ? range.first
+                : range.first + ((zone - newFirst) * span + newSpan / 2U) / newSpan;
+            if ((mask & (1U << source)) == 0) continue;  // keep the gaps of sparse effects
+            newMask |= 1U << zone;
+            repacked |= static_cast<std::uint32_t>(strengthAt(source) - 1U) << (zone * 3U);
         }
         out[3] = static_cast<std::uint8_t>(repacked & 0xFFU);
         out[4] = static_cast<std::uint8_t>((repacked >> 8U) & 0xFFU);
         out[5] = static_cast<std::uint8_t>((repacked >> 16U) & 0xFFU);
         out[6] = static_cast<std::uint8_t>((repacked >> 24U) & 0xFFU);
     } else {
-        // Start/end encoded effects (weapon, bow, galloping, machine): move both ends and
-        // keep them apart, because these effects need a start before their end.
-        const auto range = scanZones(mask);
+        // Start/end effects (weapon, bow, galloping, machine): move both ends and keep
+        // them apart, because these effects need a start before their end.
         auto first = mapped(range.first);
         auto last = mapped(range.last);
         if (range.last > range.first && last <= first) {

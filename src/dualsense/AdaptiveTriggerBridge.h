@@ -65,6 +65,7 @@ public:
     void setZoneUnits(ZoneUnits units);
     // Fork (apex5-realism): 100 keeps the game's zone positions; lower values start effects earlier.
     void setStartScale(unsigned percent) noexcept;
+    void setWeaponStartScale(unsigned percent) noexcept;
     [[nodiscard]] bool failed() const noexcept;
     [[nodiscard]] std::string error() const;
     [[nodiscard]] AdaptiveTriggerBridgeStats stats() const;
@@ -127,6 +128,7 @@ private:
     unsigned strengthPercent_ = 100;
     bool zoneEmulation_ = false;
     std::atomic_uint startScalePercent_{100};
+    std::atomic_uint weaponStartScalePercent_{100};
     std::chrono::steady_clock::time_point createdAt_ = std::chrono::steady_clock::now();
     ZoneUnits zoneUnits_{};
     std::optional<ForceTriggerCommand> lastLeft_;

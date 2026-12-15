@@ -240,12 +240,18 @@ void AdaptiveTriggerBridge::setStartScale(unsigned percent) noexcept {
                              std::memory_order_relaxed);
 }
 
+void AdaptiveTriggerBridge::setWeaponStartScale(unsigned percent) noexcept {
+    weaponStartScalePercent_.store((std::clamp)(percent, kMinimumTriggerStartScalePercent, 100U),
+                                   std::memory_order_relaxed);
+}
+
 void AdaptiveTriggerBridge::apply(TriggerSide side, std::uint8_t enableBits,
                                   const std::array<std::uint8_t, 11>& gameEffect) {
     // The log keeps what the game sent; translation works on the remapped zones.
     recordBlock(side, enableBits, gameEffect);
     const auto effect = remapEffectZones(
-        gameEffect, startScalePercent_.load(std::memory_order_relaxed));
+        gameEffect, startScalePercent_.load(std::memory_order_relaxed),
+        weaponStartScalePercent_.load(std::memory_order_relaxed));
 
     // Like a DualSense, keep the current effect: games such as Call of Duty interleave
     // empty blocks with active effects, and releasing on them makes the trigger oscillate.
