@@ -40,6 +40,12 @@ public:
     static constexpr std::uint8_t kIndependentReleaseFloor = 4;
     static constexpr auto kTriggerFreshness = std::chrono::milliseconds(50);
     static constexpr int kStaleTriggerAgreement = 24;
+    // Fork (apex5-realism): while both triggers are held (aiming and firing), the
+    // vendor stream can stall for a few tens of milliseconds as the trigger motors run.
+    // Falling back to the combined axis then cancels both triggers out (aim and fire
+    // drop). Within this window the moving trigger is rebuilt from the fresh combined
+    // axis instead.
+    static constexpr auto kIndependentHold = std::chrono::milliseconds(250);
 
     [[nodiscard]] dualsense::DualSenseInputState compose(
         const dualsense::DualSenseInputState& mappedState,
@@ -50,10 +56,12 @@ public:
 
     [[nodiscard]] bool independentTriggers() const noexcept { return independent_; }
     [[nodiscard]] std::uint64_t triggerSourceSwitches() const noexcept { return switches_; }
+    [[nodiscard]] std::uint64_t rebuiltTriggerStates() const noexcept { return rebuilt_; }
 
 private:
     bool independent_ = false;
     std::uint64_t switches_ = 0;
+    std::uint64_t rebuilt_ = 0;
 };
 
 } // namespace asb::flydigi

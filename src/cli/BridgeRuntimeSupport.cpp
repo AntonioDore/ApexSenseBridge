@@ -52,6 +52,7 @@ void accumulatePhysicalInputStats(asb::platform::PhysicalInputSourceStats& total
     total.vendorParseFailures += added.vendorParseFailures;
     total.vendorReadFailures += added.vendorReadFailures;
     total.triggerSourceSwitches += added.triggerSourceSwitches;
+    total.rebuiltTriggerStates += added.rebuiltTriggerStates;
     total.vendorMaximumGapMs = (std::max)(total.vendorMaximumGapMs, added.vendorMaximumGapMs);
     total.vendorStaleTriggerGaps += added.vendorStaleTriggerGaps;
     asb::platform::accumulatePhysicalInputActivity(total.activity, added.activity);

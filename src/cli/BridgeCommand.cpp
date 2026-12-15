@@ -1864,6 +1864,8 @@ int commandBridgeTriggers(int argc, char** argv) {
               << inputSourceStats.vendorStaleTriggerGaps << '\n'
               << "input_trigger_source_switches="
               << inputSourceStats.triggerSourceSwitches << '\n'
+              << "input_rebuilt_trigger_states="
+              << inputSourceStats.rebuiltTriggerStates << '\n'
               << "input_changes_sticks=" << inputSourceStats.activity.stickChanges << '\n'
               << "input_changes_l2=" << inputSourceStats.activity.l2Changes << '\n'
               << "input_changes_r2=" << inputSourceStats.activity.r2Changes << '\n'

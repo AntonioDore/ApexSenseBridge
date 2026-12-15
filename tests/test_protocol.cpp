@@ -502,9 +502,12 @@ int main() {
         staleVendor.compose(bowMapped(230, 220), bowVendor(230, 220), 120ms, 74, 2);
     assert(staleVendor.independentTriggers());
     assert(stalledButConfirmed.l2 == 230 && stalledButConfirmed.r2 == 220);
+    // Fork (apex5-realism): a short stall rebuilds the released RT from the fresh
+    // combined axis instead of collapsing both triggers.
     const auto rtReleasedDuringStall =
         staleVendor.compose(bowMapped(230, 0), bowVendor(230, 220), 130ms, 74, 2);
     assert(!staleVendor.independentTriggers());
+    assert(staleVendor.rebuiltTriggerStates() == 0);
     assert(rtReleasedDuringStall.l2 == 230 && rtReleasedDuringStall.r2 == 0);
     assert((rtReleasedDuringStall.buttons & dualsense::button::kR2) == 0);
     assert(rtReleasedDuringStall.gyroX == aimVendor.gyroX);
@@ -521,6 +524,29 @@ int main() {
     assert(!staleVendor.independentTriggers());
     assert(vendorLost.l2 == 10 && vendorLost.r2 == 0);
     assert(staleVendor.triggerSourceSwitches() == 4);
+
+    {
+        // Fork (apex5-realism): aiming with L2 while RT rattles and the vendor stream
+        // stalls must keep both triggers (Apex Legends: aim and fire dropped).
+        Apex5InputComposer firing;
+        auto both = firing.compose(bowMapped(250, 240), bowVendor(250, 240), 1ms, 74, 2);
+        assert(firing.independentTriggers() && both.l2 == 250 && both.r2 == 240);
+        // RT dips to 170 under recoil; vendor bytes are 80 ms old and still say 240.
+        both = firing.compose(bowMapped(250, 170), bowVendor(250, 240), 80ms, 74, 2);
+        assert(firing.independentTriggers());
+        assert(both.l2 == 250 && both.r2 == 170);
+        assert((both.buttons & dualsense::button::kL2) != 0 && (both.buttons & dualsense::button::kR2) != 0);
+        assert(firing.rebuiltTriggerStates() == 1);
+        // L2 released during the stall: rebuilding RT would leave range, so L2 is rebuilt.
+        both = firing.compose(bowMapped(0, 240), bowVendor(250, 240), 90ms, 74, 2);
+        assert(both.l2 == 0 && both.r2 == 240);
+        // Beyond the hold window the composer falls back as before.
+        Apex5InputComposer longStall;
+        (void)longStall.compose(bowMapped(250, 240), bowVendor(250, 240), 1ms, 74, 2);
+        const auto lost = longStall.compose(bowMapped(250, 170), bowVendor(250, 240), 300ms, 74, 2);
+        assert(!longStall.independentTriggers());
+        assert(lost.l2 == 80 && lost.r2 == 0);
+    }
 
     assert(!decodeApex5InputReport(
         std::span<const std::uint8_t>(apex5Input.data(), 29)));

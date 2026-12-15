@@ -1091,6 +1091,7 @@ public:
         result.vendorParseFailures = vendorParseFailures_;
         result.vendorReadFailures = vendorReadFailures_;
         result.triggerSourceSwitches = composer_.triggerSourceSwitches();
+        result.rebuiltTriggerStates = composer_.rebuiltTriggerStates();
         result.vendorMaximumGapMs = vendorGaps_.maximumGapMilliseconds();
         result.vendorStaleTriggerGaps = vendorGaps_.staleGaps();
         result.activity = activity_.stats();

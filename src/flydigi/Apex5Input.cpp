@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <limits>
+#include <utility>
 
 namespace asb::flydigi {
 namespace {
@@ -118,16 +119,34 @@ dualsense::DualSenseInputState Apex5InputComposer::compose(
     auto state = vendorState.value_or(mappedState);
     mergeApex5MappedControls(state, mappedState);
     bool independent = false;
+    std::optional<std::pair<std::uint8_t, std::uint8_t>> rebuilt;
     if (vendorState) {
         const bool fresh = vendorTriggerAge <= kTriggerFreshness;
         if (independent_) {
             const int mappedBalance = static_cast<int>(mappedState.l2) - mappedState.r2;
             const int vendorBalance = static_cast<int>(vendorState->l2) - vendorState->r2;
-            const bool confirmed = fresh ||
-                std::abs(mappedBalance - vendorBalance) <= kStaleTriggerAgreement;
-            independent = confirmed &&
-                vendorState->l2 >= kIndependentReleaseFloor &&
-                vendorState->r2 >= kIndependentReleaseFloor;
+            const bool agrees = std::abs(mappedBalance - vendorBalance) <= kStaleTriggerAgreement;
+            if (!fresh && !agrees && vendorTriggerAge <= kIndependentHold) {
+                // Keep the steadier trigger (normally the aiming L2) and rebuild the
+                // other one from the fresh combined balance; swap if that falls out of
+                // range, which means the other trigger is the one that moved.
+                const int keptLeft = vendorState->l2;
+                const int rightFromBalance = keptLeft - mappedBalance;
+                if (rightFromBalance >= 0 && rightFromBalance <= 255) {
+                    rebuilt.emplace(static_cast<std::uint8_t>(keptLeft),
+                                    static_cast<std::uint8_t>(rightFromBalance));
+                } else {
+                    const int keptRight = vendorState->r2;
+                    const int leftFromBalance = std::clamp(keptRight + mappedBalance, 0, 255);
+                    rebuilt.emplace(static_cast<std::uint8_t>(leftFromBalance),
+                                    static_cast<std::uint8_t>(keptRight));
+                }
+            }
+            const auto left = rebuilt ? rebuilt->first : vendorState->l2;
+            const auto right = rebuilt ? rebuilt->second : vendorState->r2;
+            independent = (fresh || agrees || rebuilt) &&
+                left >= kIndependentReleaseFloor &&
+                right >= kIndependentReleaseFloor;
         } else {
             independent = fresh &&
                 vendorState->l2 > kIndependentEngageFloor &&
@@ -139,8 +158,10 @@ dualsense::DualSenseInputState Apex5InputComposer::compose(
         ++switches_;
     }
     if (independent_) {
+        if (rebuilt) ++rebuilt_;
         platform::mergeIndependentTriggers(
-            vendorState->l2, vendorState->r2, state);
+            rebuilt ? rebuilt->first : vendorState->l2,
+            rebuilt ? rebuilt->second : vendorState->r2, state);
     }
     state.batteryPercent = batteryPercent;
     state.chargeState = chargeState;

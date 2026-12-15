@@ -207,6 +207,8 @@ void writeBridgeTelemetry(std::ostream& output, const BridgeTelemetry& telemetry
            << physicalStats.vendorStaleTriggerGaps << ",\n"
            << "  \"physical_trigger_source_switches\": "
            << physicalStats.triggerSourceSwitches << ",\n"
+           << "  \"physical_rebuilt_trigger_states\": "
+           << physicalStats.rebuiltTriggerStates << ",\n"
            << "  \"physical_changes_sticks\": " << physicalStats.activity.stickChanges << ",\n"
            << "  \"physical_changes_l2\": " << physicalStats.activity.l2Changes << ",\n"
            << "  \"physical_changes_r2\": " << physicalStats.activity.r2Changes << ",\n"

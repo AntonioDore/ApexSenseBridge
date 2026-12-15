@@ -30,6 +30,7 @@ struct PhysicalInputSourceStats {
     std::uint64_t vendorParseFailures = 0;
     std::uint64_t vendorReadFailures = 0;
     std::uint64_t triggerSourceSwitches = 0;
+    std::uint64_t rebuiltTriggerStates = 0;
     std::uint64_t vendorMaximumGapMs = 0;
     std::uint64_t vendorStaleTriggerGaps = 0;
     PhysicalInputActivityStats activity{};

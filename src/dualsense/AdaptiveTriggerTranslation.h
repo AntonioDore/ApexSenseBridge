@@ -32,7 +32,7 @@ inline constexpr std::array<std::uint8_t, 8> kPerceptualVibrationTable{70, 95, 1
 // Fork (apex5-realism): games place most effects in the last zones of the DualSense
 // travel, but fire much earlier. Zones are compressed toward the start of the travel by
 // this percentage (100 keeps the game's own positions).
-inline constexpr unsigned kDefaultTriggerStartScalePercent = 40;
+inline constexpr unsigned kDefaultTriggerStartScalePercent = 20;
 inline constexpr unsigned kMinimumTriggerStartScalePercent = 10;
 
 // Compresses the zone positions of a native DualSense effect (types 0x21-0x27) toward the
