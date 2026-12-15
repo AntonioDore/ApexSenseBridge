@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dualsense/AdaptiveTriggerTranslation.h"
 #include "dualsense/TouchpadGestureProfile.h"
 #include "dualsense/VirtualDualSense.h"
 
@@ -42,6 +43,8 @@ struct BridgeCommandOptions {
     // is kept when lower.
     unsigned int lightbarBrightnessPercent = 100;
     bool zoneEmulation = true;
+    // Fork (apex5-realism): zone compression toward the start of the trigger travel.
+    unsigned int triggerStartScalePercent = asb::dualsense::kDefaultTriggerStartScalePercent;
     bool verifyVirtualInput = false;
     asb::dualsense::TouchpadGestureProfile touchpadProfile =
         asb::dualsense::TouchpadGestureProfile::None;

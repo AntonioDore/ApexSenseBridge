@@ -162,10 +162,10 @@ void testBridge(bool apex4) {
     bridge.handle(feedback);
     assert(transport->writes.size() == 2);
     expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::RecoilRattle,
-                 {77, 1, 10, 35, 0});
+                 {77, 1, 70, 35, 0});
     const auto initialStats = bridge.stats();
     assert(initialStats.lastRightCommand->mode == TriggerMode::SniperBreak);
-    assert((initialStats.lastRightCommand->params == std::array<std::uint8_t, 5>{38, 96, 32, 0, 0}));
+    assert((initialStats.lastRightCommand->params == std::array<std::uint8_t, 5>{38, 96, 100, 0, 0}));
     bridge.handle(feedback);
     assert(transport->writes.size() == 2);
     assert(bridge.stats().deduplicated == 2);
@@ -192,7 +192,7 @@ void testBridge(bool apex4) {
     bridge.handle(feedback);
     assert(transport->writes.size() == 4);
     expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::RecoilRattle,
-                 {77, 1, 10, 120, 0});
+                 {77, 1, 70, 120, 0});
 
     feedback.leftTriggerEffect[9] = 0;
     feedback.leftTriggerEffect[10] = 255;
@@ -206,7 +206,7 @@ void testBridge(bool apex4) {
     bridge.handle(feedback);
     assert(transport->writes.size() == 6);
     expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::RecoilRattle,
-                 {0, 1, 80, 35, 0});
+                 {0, 1, 255, 35, 0});
     feedback.leftTriggerEffect = {5};
     bridge.handle(feedback);
     assert(transport->writes.size() == 7);
@@ -215,7 +215,7 @@ void testBridge(bool apex4) {
     bridge.handle(feedback);
     assert(transport->writes.size() == 8);
     expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::RecoilRattle,
-                 {0, 1, 80, 35, 0});
+                 {0, 1, 255, 35, 0});
     feedback.leftTriggerEffect = {0x21};
     bridge.handle(feedback);
     assert(transport->writes.size() == 9);
@@ -283,7 +283,7 @@ void testEmptyBlocksKeepActiveEffect(bool apex4) {
         bridge.handle(feedback);
     }
     assert(transport->writes.size() == 1);
-    expectReport(*transport, apex4, TriggerSide::Right, TriggerMode::SniperBreak, {77, 57, 24, 0, 0});
+    expectReport(*transport, apex4, TriggerSide::Right, TriggerMode::SniperBreak, {77, 57, 72, 0, 0});
     assert(bridge.stats().neutral == 5);
 }
 
@@ -312,7 +312,7 @@ void testUnsupportedKeepsActiveEffect(bool apex4) {
     feedback.rightTriggerEffect = {0x22, 0x84, 0, 0x2B};
     bridge.handle(feedback);
     expectReport(*transport, apex4, TriggerSide::Right, TriggerMode::Race,
-                 {38, 32, 0, 0, 0});
+                 {38, 100, 0, 0, 0});
 }
 
 }
@@ -334,20 +334,20 @@ void testStrength(bool apex4) {
     expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::SniperBreak, {25, 65, 30, 0, 0});
     feedback.leftTriggerEffect = {0x25, 0x84, 0, 3};
     bridge.handle(feedback);
-    expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::SniperBreak, {38, 96, 16, 0, 0});
+    expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::SniperBreak, {38, 96, 50, 0, 0});
     feedback.leftTriggerEffect = {0x22, 0x01, 0x01, 0x38};
     bridge.handle(feedback);
     if (apex4) {
-        expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::SniperBreak, {0, 154, 4, 0, 0});
+        expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::SniperBreak, {0, 154, 12, 0, 0});
     } else {
-        expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::Race, {0, 4, 0, 0, 0});
+        expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::Race, {0, 12, 0, 0, 0});
     }
     feedback.leftTriggerEffect = {0x22, 0x01, 0x02, 0x39};
     bridge.handle(feedback);
-    expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::Race, {0, 8, 0, 0, 0});
+    expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::Race, {0, 24, 0, 0, 0});
     feedback.leftTriggerEffect = {0x26, 0xFF, 0x03, 0xFF, 0xFF, 0xFF, 0x3F, 0, 0, 35};
     bridge.handle(feedback);
-    expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::RecoilRattle, {0, 1, 40, 35, 0});
+    expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::RecoilRattle, {0, 1, 127, 35, 0});
     dualsense::AdaptiveTriggerBridge disabled(device, 0);
     disabled.handle(feedback);
     expectReport(*transport, apex4, TriggerSide::Left, TriggerMode::Normal, {});
@@ -568,7 +568,7 @@ void testBowEmulation() {
 
     bridge.handle(feedback);
     assert(transport->writes.size() == 1);
-    expectReport(*transport, false, TriggerSide::Left, TriggerMode::Race, {38, 32, 0, 0, 0});
+    expectReport(*transport, false, TriggerSide::Left, TriggerMode::Race, {38, 100, 0, 0, 0});
     bridge.handle(feedback);
     assert(transport->writes.size() == 1);
 
@@ -576,7 +576,7 @@ void testBowEmulation() {
     assert(transport->writes.size() == 1);
     bridge.updateTriggerPositions(129, 255);
     assert(transport->writes.size() == 2);
-    expectReport(*transport, false, TriggerSide::Left, TriggerMode::SniperBreak, {98, 17, 32, 0, 0});
+    expectReport(*transport, false, TriggerSide::Left, TriggerMode::SniperBreak, {98, 17, 100, 0, 0});
     bridge.updateTriggerPositions(255, 0);
     bridge.handle(feedback);
     assert(transport->writes.size() == 2);
@@ -584,16 +584,16 @@ void testBowEmulation() {
     assert(transport->writes.size() == 2);
     bridge.updateTriggerPositions(40, 0);
     assert(transport->writes.size() == 3);
-    expectReport(*transport, false, TriggerSide::Left, TriggerMode::Race, {38, 32, 0, 0, 0});
+    expectReport(*transport, false, TriggerSide::Left, TriggerMode::Race, {38, 100, 0, 0, 0});
     bridge.updateTriggerPositions(200, 0);
     assert(transport->writes.size() == 4);
-    expectReport(*transport, false, TriggerSide::Left, TriggerMode::SniperBreak, {98, 17, 32, 0, 0});
+    expectReport(*transport, false, TriggerSide::Left, TriggerMode::SniperBreak, {98, 17, 100, 0, 0});
     assert(bridge.stats().lastLeftCommand->mode == TriggerMode::SniperBreak);
 
     feedback.leftTriggerEffect = {0x21, 0xFC, 0x03};
     bridge.handle(feedback);
     assert(transport->writes.size() == 5);
-    expectReport(*transport, false, TriggerSide::Left, TriggerMode::Race, {38, 8, 0, 0, 0});
+    expectReport(*transport, false, TriggerSide::Left, TriggerMode::Race, {38, 24, 0, 0, 0});
     bridge.updateTriggerPositions(255, 255);
     bridge.updateTriggerPositions(0, 0);
     assert(transport->writes.size() == 5);
@@ -603,7 +603,7 @@ void testBowEmulation() {
     feedback.rightTriggerEffect = {0x22, 0x44, 0x00, 0x0B};
     bridge.handle(feedback);
     assert(transport->writes.size() == 6);
-    expectReport(*transport, false, TriggerSide::Right, TriggerMode::Race, {38, 32, 0, 0, 0});
+    expectReport(*transport, false, TriggerSide::Right, TriggerMode::Race, {38, 100, 0, 0, 0});
     bridge.updateTriggerPositions(255, 255);
     assert(transport->writes.size() == 6);
 }
@@ -620,7 +620,7 @@ void testBowEmulationDisabledOnApex4() {
     feedback.leftTriggerEffect = {0x22, 0x44, 0x00, 0x3B};
     bridge.handle(feedback);
     assert(transport->writes.size() == 1);
-    expectReport(*transport, true, TriggerSide::Left, TriggerMode::SniperBreak, {38, 77, 32, 0, 0});
+    expectReport(*transport, true, TriggerSide::Left, TriggerMode::SniperBreak, {38, 77, 100, 0, 0});
     bridge.updateTriggerPositions(255, 255);
     assert(transport->writes.size() == 1);
 }
@@ -680,7 +680,7 @@ void testZoneEmulation() {
     feedback.rightTriggerEffect = {0x21, 0xFC, 0x03};
     bridge.handle(feedback);
     assert(transport->writes.size() == 8);
-    expectReport(*transport, false, TriggerSide::Right, TriggerMode::Race, {38, 8, 0, 0, 0});
+    expectReport(*transport, false, TriggerSide::Right, TriggerMode::Race, {38, 24, 0, 0, 0});
     bridge.updateTriggerPositions(0, 0);
     bridge.updateTriggerPositions(0, 255);
     assert(transport->writes.size() == 8);
@@ -771,7 +771,7 @@ void testZoneEmulationSwitchesWithBow() {
     feedback.rightTriggerEffect = kBow;
     bridge.handle(feedback);
     assert(transport->writes.size() == 1);
-    expectReport(*transport, false, TriggerSide::Right, TriggerMode::Race, {38, 32, 0, 0, 0});
+    expectReport(*transport, false, TriggerSide::Right, TriggerMode::Race, {38, 100, 0, 0, 0});
 
     feedback.rightTriggerEffect = kRamp;
     bridge.handle(feedback);
@@ -784,10 +784,10 @@ void testZoneEmulationSwitchesWithBow() {
     feedback.rightTriggerEffect = kBow;
     bridge.handle(feedback);
     assert(transport->writes.size() == 4);
-    expectReport(*transport, false, TriggerSide::Right, TriggerMode::Race, {38, 32, 0, 0, 0});
+    expectReport(*transport, false, TriggerSide::Right, TriggerMode::Race, {38, 100, 0, 0, 0});
     bridge.updateTriggerPositions(0, 255);
     assert(transport->writes.size() == 5);
-    expectReport(*transport, false, TriggerSide::Right, TriggerMode::SniperBreak, {98, 17, 32, 0, 0});
+    expectReport(*transport, false, TriggerSide::Right, TriggerMode::SniperBreak, {98, 17, 100, 0, 0});
 }
 
 void testZoneEmulationSendOrdering() {
@@ -854,7 +854,7 @@ void testZoneEmulationVibrationRamp() {
     feedback.rightTriggerEffect = {0x26, 0xFF, 0x03, 0, 0, 0, 0, 0, 0, 30};
     bridge.handle(feedback);
     assert(transport->writes.size() == 4);
-    expectReport(*transport, false, TriggerSide::Right, TriggerMode::RecoilRattle, {0, 1, 10, 30, 0});
+    expectReport(*transport, false, TriggerSide::Right, TriggerMode::RecoilRattle, {0, 1, 70, 30, 0});
     bridge.updateTriggerPositions(0, 0);
     bridge.updateTriggerPositions(0, 255);
     assert(transport->writes.size() == 4);
@@ -1148,7 +1148,7 @@ void testPeriodicDisabledByDefaultAndOnApex4() {
         feedback.rightTriggerEffect = {0x23, 0x01, 0x02, 0x0B, 1};
         bridge.handle(feedback);
         assert(transport->writes.size() == 1);
-        expectReport(*transport, apex4, TriggerSide::Right, TriggerMode::RecoilRattle, {0, 1, 60, 1, 0});
+        expectReport(*transport, apex4, TriggerSide::Right, TriggerMode::RecoilRattle, {0, 1, 145, 1, 0});
         std::this_thread::sleep_for(std::chrono::milliseconds(300));
         assert(transport->writes.size() == 1);
         assert(bridge.stats().periodicProfiles == 0);
@@ -1191,7 +1191,7 @@ void testZoneEmulationOptInAndApex4() {
             feedback.rightTriggerEffect = {0x21, 0xFE, 0x03, 0x40, 0xB4, 0xB1, 0x3E};
             bridge.handle(feedback);
             assert(transport->writes.size() == 1);
-            expectReport(*transport, apex4, TriggerSide::Right, TriggerMode::Race, {19, 64, 0, 0, 0});
+            expectReport(*transport, apex4, TriggerSide::Right, TriggerMode::Race, {19, 240, 0, 0, 0});
             bridge.updateTriggerPositions(0, 0);
             bridge.updateTriggerPositions(0, 255);
             assert(transport->writes.size() == 1);
@@ -1215,7 +1215,7 @@ void testLoggedGunBowIsNativeBreak() {
         feedback.rightTriggerEffect = kGearsBow;
         bridge.handle(feedback);
         assert(transport->writes.size() == 1);
-        const std::uint8_t force = strength == 100U ? 16 : 8;
+        const std::uint8_t force = strength == 100U ? 48 : 24;
         expectReport(*transport, false, TriggerSide::Right, TriggerMode::SniperBreak, {0, 58, force, 0, 0});
         constexpr std::array<std::uint8_t, 13> kPull{0, 20, 40, 65, 66, 77, 100, 130, 200, 255, 120, 10, 0};
         for (unsigned shot = 0; shot < 3; ++shot) {
@@ -1243,12 +1243,12 @@ void testLongBowReleasesAtEndZone() {
     feedback.rightTriggerEffect = kControlBow;
     bridge.handle(feedback);
     assert(transport->writes.size() == 1);
-    expectReport(*transport, false, TriggerSide::Right, TriggerMode::Race, {0, 8, 0, 0, 0});
+    expectReport(*transport, false, TriggerSide::Right, TriggerMode::Race, {0, 24, 0, 0, 0});
     bridge.updateTriggerPositions(0, 172);
     assert(transport->writes.size() == 1);
     bridge.updateTriggerPositions(0, 173);
     assert(transport->writes.size() == 2);
-    expectReport(*transport, false, TriggerSide::Right, TriggerMode::SniperBreak, {131, 23, 8, 0, 0});
+    expectReport(*transport, false, TriggerSide::Right, TriggerMode::SniperBreak, {131, 23, 24, 0, 0});
     const auto& rupture = transport->writes.back();
     assert(rupture[8] + rupture[9] == 154);
     bridge.updateTriggerPositions(0, 255);
@@ -1256,7 +1256,7 @@ void testLongBowReleasesAtEndZone() {
     assert(transport->writes.size() == 2);
     bridge.updateTriggerPositions(0, 10);
     assert(transport->writes.size() == 3);
-    expectReport(*transport, false, TriggerSide::Right, TriggerMode::Race, {0, 8, 0, 0, 0});
+    expectReport(*transport, false, TriggerSide::Right, TriggerMode::Race, {0, 24, 0, 0, 0});
 }
 
 void testLoggedLightEffectsAreUnchanged() {
@@ -1272,10 +1272,10 @@ void testLoggedLightEffectsAreUnchanged() {
         std::array<std::uint8_t, 5> half;
     };
     const std::array<Expected, 4> expectations{{
-        {kZone9, TriggerMode::Race, {173, 8, 0, 0, 0}, {173, 4, 0, 0, 0}},
-        {kVibration, TriggerMode::RecoilRattle, {0, 1, 20, 180, 0}, {0, 1, 10, 180, 0}},
-        {kZones6To9, TriggerMode::Race, {115, 8, 0, 0, 0}, {115, 4, 0, 0, 0}},
-        {kRacing, TriggerMode::Race, {134, 8, 0, 0, 0}, {134, 4, 0, 0, 0}}}};
+        {kZone9, TriggerMode::Race, {173, 24, 0, 0, 0}, {173, 12, 0, 0, 0}},
+        {kVibration, TriggerMode::RecoilRattle, {0, 1, 95, 180, 0}, {0, 1, 47, 180, 0}},
+        {kZones6To9, TriggerMode::Race, {115, 24, 0, 0, 0}, {115, 12, 0, 0, 0}},
+        {kRacing, TriggerMode::Race, {134, 24, 0, 0, 0}, {134, 12, 0, 0, 0}}}};
     for (const bool apex4 : {false, true}) {
         for (const unsigned strength : {100U, 50U, 0U}) {
             auto* transport = new FakeTransport(apex4);

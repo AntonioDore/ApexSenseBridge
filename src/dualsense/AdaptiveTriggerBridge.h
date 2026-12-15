@@ -63,13 +63,15 @@ public:
     void stepPeriodic(std::chrono::steady_clock::time_point now);
     void quiesce();
     void setZoneUnits(ZoneUnits units);
+    // Fork (apex5-realism): 100 keeps the game's zone positions; lower values start effects earlier.
+    void setStartScale(unsigned percent) noexcept;
     [[nodiscard]] bool failed() const noexcept;
     [[nodiscard]] std::string error() const;
     [[nodiscard]] AdaptiveTriggerBridgeStats stats() const;
 
 private:
     void apply(TriggerSide side, std::uint8_t enableBits,
-               const std::array<std::uint8_t, 11>& effect);
+               const std::array<std::uint8_t, 11>& gameEffect);
     void recordBlock(TriggerSide side, std::uint8_t enableBits,
                      const std::array<std::uint8_t, 11>& effect);
     bool send(const ForceTriggerCommand& command, std::uint8_t dualSenseType);
@@ -124,6 +126,8 @@ private:
     flydigi::Apex5Device& device_;
     unsigned strengthPercent_ = 100;
     bool zoneEmulation_ = false;
+    std::atomic_uint startScalePercent_{100};
+    std::chrono::steady_clock::time_point createdAt_ = std::chrono::steady_clock::now();
     ZoneUnits zoneUnits_{};
     std::optional<ForceTriggerCommand> lastLeft_;
     std::optional<ForceTriggerCommand> lastRight_;
@@ -132,7 +136,7 @@ private:
     std::optional<ForceTriggerCommand> lastActiveLeft_;
     std::optional<ForceTriggerCommand> lastActiveRight_;
     std::array<std::array<std::uint8_t, 12>, 2> lastBlock_{};
-    std::array<std::vector<std::array<std::uint8_t, 12>>, 2> seenBlocks_;
+    std::array<std::vector<std::array<std::uint8_t, 11>>, 2> seenBlocks_;
     std::array<std::vector<std::string>, 2> blockLog_;
     std::array<std::uint64_t, 256> unsupportedByType_{};
     std::mutex sendMutex_;

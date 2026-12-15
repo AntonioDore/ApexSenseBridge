@@ -24,6 +24,16 @@ std::optional<std::uint8_t> limitedForce(std::uint8_t strength) noexcept {
         (strength * kNativeForceCeiling + kLimitedMaximum / 2U) / kLimitedMaximum);
 }
 
+std::uint8_t forceForStrength(unsigned strength) noexcept {
+    const auto index = (std::clamp)(strength, 1U, 8U) - 1U;
+    return kPerceptualForceTable[index];
+}
+
+std::uint8_t vibrationForStrength(unsigned strength) noexcept {
+    const auto index = (std::clamp)(strength, 1U, 8U) - 1U;
+    return kPerceptualVibrationTable[index];
+}
+
 struct ZoneRange {
     unsigned first = 10;
     unsigned last = 0;
@@ -50,7 +60,7 @@ ForceTriggerCommand makeBreak(TriggerSide side, ZoneRange zones, unsigned streng
     const auto start = strokeForZone(zones.first);
     const auto length = static_cast<std::uint8_t>(strokeForZone(zones.last) - start);
     return make(side, TriggerMode::SniperBreak,
-                {start, length, static_cast<std::uint8_t>(strength * 8U), 0, 0});
+                {start, length, forceForStrength(strength), 0, 0});
 }
 
 ForceTriggerCommand makeBow(TriggerSide side, ZoneRange zones, unsigned drawStrength,
@@ -58,7 +68,7 @@ ForceTriggerCommand makeBow(TriggerSide side, ZoneRange zones, unsigned drawStre
     constexpr unsigned kLastZone = 9;
     constexpr unsigned kStrongSnap = 7;
     const auto start = strokeForZone(zones.first);
-    const auto resistance = static_cast<std::uint8_t>(drawStrength * 8U);
+    const auto resistance = forceForStrength(drawStrength);
     if (zones.first >= zones.last || zones.last >= kLastZone || snapForce < kStrongSnap) {
         return make(side, TriggerMode::Race, {start, resistance, 0, 0, 0});
     }
@@ -89,12 +99,12 @@ std::optional<ForceTriggerCommand> translateNativeTrigger(
         return makeBreak(side, zones, (effect[3] & 0x07U) + 1U);
     case 0x23:
         if (effect[4] == 0) return make(side, TriggerMode::Normal);
-        return make(side, TriggerMode::RecoilRattle, {start, 1, 60, effect[4], 0});
+        return make(side, TriggerMode::RecoilRattle, {start, 1, vibrationForStrength(4), effect[4], 0});
     case 0x27: {
         if (effect[4] == 0) return make(side, TriggerMode::Normal);
         const auto average = ((effect[3] & 0x07U) + ((effect[3] >> 3U) & 0x07U)) / 2U + 1U;
         return make(side, TriggerMode::RecoilRattle,
-                    {start, 1, static_cast<std::uint8_t>(average * 10U), effect[4], 0});
+                    {start, 1, vibrationForStrength(average), effect[4], 0});
     }
     default: break;
     }
@@ -109,8 +119,7 @@ std::optional<ForceTriggerCommand> translateNativeTrigger(
     }
 
     if (effect[0] == 0x21) {
-        const auto resistance = static_cast<std::uint8_t>(peakStrength * 8U);
-        return make(side, TriggerMode::Race, {start, resistance, 0, 0, 0});
+        return make(side, TriggerMode::Race, {start, forceForStrength(peakStrength), 0, 0, 0});
     }
 
     const auto frequency = effect[9];
@@ -125,11 +134,11 @@ std::optional<ForceTriggerCommand> translateNativeTrigger(
         sum += strengths[zone];
         ++count;
     }
-    auto amplitude = (sum * 10U + count / 2U) / count;
-    if (frequency < 10) amplitude /= 2U;
+    // Fork (apex5-realism): average strength through the calibrated table, and no
+    // halving below 10 Hz (Apex Legends fires its automatic weapons at 9-13 Hz).
+    const auto averageStrength = (sum + count / 2U) / count;
     return make(side, TriggerMode::RecoilRattle,
-                {strokeForZone(first), 1,
-                 static_cast<std::uint8_t>((std::max)(amplitude, 1U)), frequency, 0});
+                {strokeForZone(first), 1, vibrationForStrength(averageStrength), frequency, 0});
 }
 
 unsigned axisForStroke(unsigned stroke) noexcept {
@@ -162,7 +171,7 @@ std::optional<BowEmulation> describeBowEmulation(
     }
     const auto start = strokeForZone(zones.first);
     const auto end = strokeForZone(zones.last);
-    const auto resistance = static_cast<std::uint8_t>(drawStrength * 8U);
+    const auto resistance = forceForStrength(drawStrength);
     BowEmulation bow;
     bow.draw = make(side, TriggerMode::Race, {start, resistance, 0, 0, 0});
     bow.ruptureAxis = static_cast<std::uint8_t>(axisForStroke(end) * kRuptureAxisPercent / 100U);
@@ -352,6 +361,70 @@ ForceTriggerCommand renderZoneCommand(
         ? tabulated
         : static_cast<std::uint8_t>((std::min)(strength * static_cast<unsigned>(units.force), 255U));
     return make(side, TriggerMode::Race, {start, force, 0, 0, 0});
+}
+
+std::array<std::uint8_t, 11> remapEffectZones(const std::array<std::uint8_t, 11>& effect,
+                                              unsigned scalePercent) noexcept {
+    const auto type = effect[0];
+    const bool native = (type >= 0x21 && type <= 0x23) || (type >= 0x25 && type <= 0x27);
+    if (!native || scalePercent >= 100) return effect;
+    const auto scale = (std::max)(scalePercent, kMinimumTriggerStartScalePercent);
+    const auto mask = static_cast<unsigned>(effect[1]) |
+                      (static_cast<unsigned>(effect[2]) << 8U);
+    if (mask == 0 || (mask & ~0x03FFU) != 0) return effect;
+    const auto mapped = [scale](unsigned zone) { return (zone * scale + 50U) / 100U; };
+
+    auto out = effect;
+    const bool perZone = type == 0x21 || type == 0x26;
+    unsigned newMask = 0;
+    if (perZone) {
+        // Strengths are packed 3 bits per zone; merged zones keep the strongest value.
+        const auto packed = packedStrengths(effect);
+        std::array<unsigned, 10> strength{};
+        for (unsigned zone = 0; zone < 10; ++zone) {
+            if ((mask & (1U << zone)) == 0) continue;
+            const auto target = mapped(zone);
+            const auto value = ((packed >> (zone * 3U)) & 0x07U) + 1U;
+            strength[target] = (std::max)(strength[target], value);
+            newMask |= 1U << target;
+        }
+        // Fill the gaps the compression opens, so a contiguous effect stays contiguous.
+        const auto range = scanZones(newMask);
+        const bool wasContiguous = scanZones(mask).active ==
+                                   scanZones(mask).last - scanZones(mask).first + 1U;
+        if (wasContiguous) {
+            unsigned carry = strength[range.first];
+            for (unsigned zone = range.first; zone <= range.last; ++zone) {
+                if (strength[zone] == 0) strength[zone] = carry;
+                carry = strength[zone];
+                newMask |= 1U << zone;
+            }
+        }
+        std::uint32_t repacked = 0;
+        for (unsigned zone = 0; zone < 10; ++zone) {
+            if (strength[zone] == 0) continue;
+            repacked |= static_cast<std::uint32_t>(strength[zone] - 1U) << (zone * 3U);
+        }
+        out[3] = static_cast<std::uint8_t>(repacked & 0xFFU);
+        out[4] = static_cast<std::uint8_t>((repacked >> 8U) & 0xFFU);
+        out[5] = static_cast<std::uint8_t>((repacked >> 16U) & 0xFFU);
+        out[6] = static_cast<std::uint8_t>((repacked >> 24U) & 0xFFU);
+    } else {
+        // Start/end encoded effects (weapon, bow, galloping, machine): move both ends and
+        // keep them apart, because these effects need a start before their end.
+        const auto range = scanZones(mask);
+        auto first = mapped(range.first);
+        auto last = mapped(range.last);
+        if (range.last > range.first && last <= first) {
+            if (first < 9U) last = first + 1U;
+            else first = last - 1U;
+        }
+        if (range.first == range.last) last = first;
+        newMask = (1U << first) | (1U << last);
+    }
+    out[1] = static_cast<std::uint8_t>(newMask & 0xFFU);
+    out[2] = static_cast<std::uint8_t>((newMask >> 8U) & 0x03U);
+    return out;
 }
 
 std::optional<ForceTriggerCommand> translateAdaptiveTrigger(

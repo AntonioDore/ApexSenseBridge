@@ -198,22 +198,28 @@ void AdaptiveTriggerBridge::handle(const DualSenseFeedback& feedback) {
 
 void AdaptiveTriggerBridge::recordBlock(TriggerSide side, std::uint8_t enableBits,
                                         const std::array<std::uint8_t, 11>& effect) {
-    constexpr std::size_t kMaximumDistinctBlocks = 32;
+    // Fork (apex5-realism): distinct effects are keyed on the effect bytes only (games
+    // flip the enable flags constantly), the cap is much higher and each line is timed.
+    constexpr std::size_t kMaximumDistinctBlocks = 512;
     std::array<std::uint8_t, 12> block{};
     block[0] = enableBits;
     std::copy(effect.begin(), effect.end(), block.begin() + 1);
     const auto index = side == TriggerSide::Left ? 0U : 1U;
+    const auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - createdAt_).count();
 
     std::string line;
     std::size_t number = 0;
     {
         std::lock_guard lock(stateMutex_);
         if (block == lastBlock_[index]) return;
+        const bool sameEffect = std::equal(effect.begin(), effect.end(), lastBlock_[index].begin() + 1);
         lastBlock_[index] = block;
+        if (sameEffect) return;
         auto& seen = seenBlocks_[index];
         if (seen.size() >= kMaximumDistinctBlocks ||
-            std::find(seen.begin(), seen.end(), block) != seen.end()) return;
-        seen.push_back(block);
+            std::find(seen.begin(), seen.end(), effect) != seen.end()) return;
+        seen.push_back(effect);
         number = seen.size();
         char text[8];
         for (std::size_t i = 0; i < block.size(); ++i) {
@@ -225,13 +231,21 @@ void AdaptiveTriggerBridge::recordBlock(TriggerSide side, std::uint8_t enableBit
         }
         blockLog_[index].push_back(line);
     }
-    std::cerr << "[triggers] " << (index == 0 ? "lt" : "rt") << " block #" << number
-              << ' ' << line << '\n';
+    std::cerr << "[triggers] t=" << elapsedMs << "ms " << (index == 0 ? "lt" : "rt")
+              << " block #" << number << ' ' << line << '\n';
+}
+
+void AdaptiveTriggerBridge::setStartScale(unsigned percent) noexcept {
+    startScalePercent_.store((std::clamp)(percent, kMinimumTriggerStartScalePercent, 100U),
+                             std::memory_order_relaxed);
 }
 
 void AdaptiveTriggerBridge::apply(TriggerSide side, std::uint8_t enableBits,
-                                  const std::array<std::uint8_t, 11>& effect) {
-    recordBlock(side, enableBits, effect);
+                                  const std::array<std::uint8_t, 11>& gameEffect) {
+    // The log keeps what the game sent; translation works on the remapped zones.
+    recordBlock(side, enableBits, gameEffect);
+    const auto effect = remapEffectZones(
+        gameEffect, startScalePercent_.load(std::memory_order_relaxed));
 
     // Like a DualSense, keep the current effect: games such as Call of Duty interleave
     // empty blocks with active effects, and releasing on them makes the trigger oscillate.

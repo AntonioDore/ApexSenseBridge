@@ -140,6 +140,12 @@ int main() {
     assert(parse({"--vibration-strength", "200"}).options.vibrationStrengthPercent == 200);
     assert(!parse({"--vibration-strength", "201"}).succeeded);
     assert(!parse({"--trigger-strength", "101"}).succeeded);
+    assert(parse({}).options.triggerStartScalePercent == asb::dualsense::kDefaultTriggerStartScalePercent);
+    assert(parse({"--trigger-start-scale", "100"}).options.triggerStartScalePercent == 100);
+    assert(parse({"--trigger-start-scale", "25"}).options.triggerStartScalePercent == 25);
+    assert(!parse({"--trigger-start-scale", "9"}).succeeded);
+    assert(!parse({"--trigger-start-scale", "101"}).succeeded);
+    assert(!parse({"--trigger-start-scale"}).succeeded);
     assert(!parse({"--vibration-strength", "-1"}).succeeded);
     assert(!parse({"--vibration-strength", "50junk"}).succeeded);
     assert(!parse({"--trigger-strength"}).succeeded);

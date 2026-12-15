@@ -410,6 +410,7 @@ int commandBridgeTriggers(int argc, char** argv) {
         auto bridge = std::make_unique<asb::dualsense::AdaptiveTriggerBridge>(
             *device, options.triggerStrengthPercent, options.zoneEmulation);
         bridge->setZoneUnits(asb::dualsense::productionZoneUnits());
+        bridge->setStartScale(options.triggerStartScalePercent);
         return bridge;
     };
     const auto makeRumbleBridge = [&]() {

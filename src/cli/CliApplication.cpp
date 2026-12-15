@@ -67,6 +67,7 @@ void printUsage() {
         << "                  [--rumble]\n"
         << "                  [--sync-lightbar]\n"
         << "                  [--no-zone-emulation]\n"
+        << "                  [--trigger-start-scale 10..100] (APEX 4/5, fork default 40: moves trigger effects toward the start of the travel; 100 keeps the game's positions)\n"
         << "                  APEX 5 only: the PC follows DualSense per-zone force and vibration curves, and plays Galloping and Machine rhythms, by updating the trigger over time. On by default; this option turns it off.\n"
         << "                  [--haptic-threshold 0..95] (APEX 4/5; APEX 6 always uses 0)\n"
         << "                  [--trigger-strength 0..100] [--vibration-strength 0..200]\n"

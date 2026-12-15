@@ -1,0 +1,43 @@
+name: Build engine (fork)
+
+# Builds only ApexSenseBridge.exe (the engine) and runs the native tests.
+# The result is unsigned and meant to replace the engine of an existing
+# ApexSenseBridge 1.1.0 install for testing. Nothing is published as a release.
+
+on:
+  push:
+    branches:
+      - apex5-realism
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-engine:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Configure
+        shell: powershell
+        run: cmake -S . -B build-win -G "Visual Studio 17 2022" -A x64
+
+      - name: Build
+        shell: powershell
+        run: cmake --build build-win --config Release --parallel
+
+      - name: Run native tests
+        shell: powershell
+        run: ctest --test-dir build-win -C Release --output-on-failure
+
+      - name: Upload engine
+        uses: actions/upload-artifact@v4
+        with:
+          name: ApexSenseBridge-engine-apex5-realism
+          path: build-win/Release/ApexSenseBridge.exe
+          if-no-files-found: error
+          retention-days: 30
